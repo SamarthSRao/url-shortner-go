@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  db:
+    image: redis:7-alpine
+    container_name: shorten-url-fiber-redis-db-1
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
+  api:
+    build: ./api
+    container_name: shorten-url-fiber-redis-api-1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      - DB_ADDRESS=db:6379
+      - DB_PASSWORD=
+      - DOMAIN=localhost:3000
+      - API_QUOTA=10
+      - APP_PORT=:3000
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
